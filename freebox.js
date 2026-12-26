@@ -7,13 +7,15 @@ const appInfo = {
     device_name: "Babal's Chrome"
 }
 
-const FREEBOX_API_BASE = "/api/latest"
+const FREEBOX_API_BASE = "/api/v15"
 
 export async function sendToFreebox(link) {
     const { freeboxUrl, freeboxPort } = await getStoredKeys(['freeboxUrl','freeboxPort']);
-    const api_path = `${freeboxUrl}:${freeboxPort}${FREEBOX_API_BASE}`
+    const api_path = `${freeboxUrl}:${freeboxPort}${FREEBOX_API_BASE}`;
+    console.log("requesting to :", api_path);
 
     const session_token = await getFreeboxSessionToken(api_path);
+    // console.log("session_token", session_token);
 
     const res = await fetch(`${api_path}/downloads/add`, {
         method: "POST",
@@ -23,6 +25,7 @@ export async function sendToFreebox(link) {
         },
         body: `download_url=${link}`
     });
+    console.log("down post", res);
 
     const data = await res.json();
     if (!data.success) {
@@ -32,27 +35,33 @@ export async function sendToFreebox(link) {
 
 async function getFreeboxSessionToken(api_url) {
     const challenge = await getFreeboxChallenge(api_url);
+    console.log("challenge", challenge);
     const {freeboxToken} = await getStoredKeys(['freeboxToken']);
+    console.log("token", freeboxToken);
     const password = await sha1Hmac(challenge, freeboxToken);
+    // console.log("passorwd", password);
 
     const res = await fetch(`${api_url}/login/session/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-        app_id: appInfo.app_id,
-        password: password
+            app_id: appInfo.app_id,
+            password: password
         })
     });
 
     const data = await res.json();
+    console.log("return : ", data);
     if (!data.success) throw new Error("Échec de l'authentification Freebox");
     return data.result.session_token;
 }
 
 async function getFreeboxChallenge(api_url) {
   const res = await fetch(`${api_url}/login/`);
+  console.log("challenge req", res);
   const data = await res.json();
   if (!data.success) throw new Error("Erreur de challenge Freebox");
+  console.log("challenge resp", data.result);
   return data.result.challenge;
 }
 
