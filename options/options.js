@@ -4,7 +4,7 @@ import { getFreeboxAppToken } from "../freebox.js";
 document.addEventListener("DOMContentLoaded", () => {
   chrome.storage.sync.get(["debridLinkKey", "freeboxToken", "freeboxUrl", "freeboxPort"], (items) => {
     document.getElementById("debridLinkKey").value = items.debridLinkKey || "";
-    document.getElementById("freeboxToken").value = items.freeboxToken || "";
+    document.getElementById("freeboxTokenFirefox").value = items.freeboxToken || "";
     document.getElementById("freeboxUrl").value = items.freeboxUrl || "";
     document.getElementById("freeboxPort").value = items.freeboxPort || "";
   });
@@ -26,7 +26,7 @@ document.getElementById("getTokenBtn").addEventListener("click", async () => {
 document.getElementById("statusBtn").addEventListener("click", () => {
     chrome.tabs.create({
         url: document.getElementById("freeboxLocalUrl").value
-                + "/api/v1/login/authorize/"
+                + "/api/v15/login/authorize/"
                 + document.getElementById("id").textContent
     });
 });
